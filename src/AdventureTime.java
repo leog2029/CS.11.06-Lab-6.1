@@ -9,8 +9,29 @@ public class AdventureTime {
      * @throws IOException
      */
     public static void main(String[] args) throws IOException {
+        System.out.println("test Challenge 1 (expected 7): " + challengeOne("testInputOneTwo.txt"));
+        System.out.println("test Challenge 2 (espected 5): " + challengeTwo("testInputOneTwo.txt"));
+        System.out.println("test Challenge 3 (espected 150): " + challengeThree("testInputThreeFour.txt"));
+        System.out.println("test Challenge 3 (espected 900): " + challengeFour("testInputThreeFour.txt"));
 
+        int challengeOneAnswer = challengeOne("inputOneTwo.txt");
+        int challengeTwoAnswer = challengeTwo("inputOneTwo.txt");
+        int challengeThreeAnswer = challengeThree("inputThreeFour.txt");
+        int challengeFourAnswer = challengeFour("inputThreeFour.txt");
 
+        System.out.println("\n--- Final Answers ----");
+        System.out.println("Challenge 1: " + challengeOneAnswer);
+        System.out.println("Challenge 2: " + challengeTwoAnswer);
+        System.out.println("Challenge 3: " + challengeThreeAnswer);
+        System.out.println("Challenge 4: " + challengeFourAnswer);
+
+        writeFileAllAnswers(
+                "AdventureTime.txt",
+                challengeOneAnswer,
+                challengeTwoAnswer,
+                challengeThreeAnswer,
+                challengeFourAnswer
+        );
     }
 
     /** TODO 1
@@ -22,7 +43,15 @@ public class AdventureTime {
      * @throws IOException
      */
     public static int challengeOne(String fileName) throws IOException {
-        return 0;
+        int[] depths = readFile(fileName);
+        int increases = 0;
+
+        for (int i =1; i < depths.length; i++){
+            if(depths[i] > depths[i-1]){
+                increases++;
+            }
+        }
+        return increases;
     }
 
     /** TODO 2
@@ -34,7 +63,16 @@ public class AdventureTime {
      * @throws FileNotFoundException
      */
     public static int challengeTwo(String fileName) throws FileNotFoundException {
-        return 0;
+        int[] depths = readFile(fileName);
+        int increases = 0;
+        for (int i =0; i<depths.length - 3; i++){
+            int currentWindow = depths[i] + depths[i+1] + depths[i+2];
+            int nextWindow = depths[i+1] + depths[i+2] + depths[i+3];
+            if (nextWindow > currentWindow){
+                increases++;
+            }
+        }
+        return increases;
     }
 
     /** TODO 3
@@ -46,7 +84,28 @@ public class AdventureTime {
      * @throws FileNotFoundException
      */
     public static int challengeThree(String fileName) throws FileNotFoundException {
-        return 0;
+        String[] commands = readFileTwo(fileName);
+        int horizontal = 0;
+        int depth = 0;
+
+        for (String command : commands){
+            String[] parts = command.trim().split("\\s+");
+            String direction = parts[0];
+            int value = Integer.parseInt(parts[1]);
+
+            switch (direction){
+                case "forward":
+                    horizontal += value;
+                    break;
+                case "down":
+                    depth += value;
+                    break;
+                case "up":
+                    depth-= value;
+                    break;
+            }
+        }
+        return horizontal * depth;
     }
 
     /** TODO 4
@@ -58,8 +117,47 @@ public class AdventureTime {
      * @throws FileNotFoundException
      */
     public static int challengeFour(String filename) throws FileNotFoundException {
-        return 0;
+        String[] commands = readFileTwo(filename);
+        int horizontal = 0;
+        int depth = 0;
+        int aim = 0;
+
+        for (String command : commands) {
+            String[] parts = command.trim().split("\\s+");
+            String direction = parts[0];
+            int value = Integer.parseInt(parts[1]);
+
+            switch (direction){
+                case "down":
+                    aim+=value;
+                    break;
+                case "up":
+                    aim -= value;
+                    break;
+                case "forward":
+                    horizontal += value;
+                    depth+= aim * value;
+                    break;
+            }
+        }
+        return horizontal * depth;
     }
+
+    private static String[] readFileTwo (String inputFilename) throws FileNotFoundException{
+        int n = countLinesInFile(inputFilename);
+        String[] commands = new String[n];
+        File file = new File(inputFilename);
+        Scanner scanner = new Scanner (file);
+        int index = 0;
+        while (scanner.hasNextLine()){
+            commands[index++] = scanner.nextLine();
+        }
+        scanner.close();
+        return commands;
+
+
+    }
+
 
     /** This method will write the values passed as challengeOne, challengeTwo, challengeThree, and challengeFour to a text file.
      * Do not edit this method.
